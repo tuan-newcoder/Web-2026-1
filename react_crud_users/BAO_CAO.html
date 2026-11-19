@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Báo cáo bài tập React CRUD</title>
+    <style>
+      :root {
+        color: #111111;
+        background: #f7f7f8;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body { margin: 0; }
+
+      main {
+        width: min(100%, 1120px);
+        margin: 0 auto;
+        padding: clamp(1rem, 4vw, 4rem);
+      }
+
+      header {
+        display: grid;
+        grid-template-columns: minmax(7rem, 1fr) minmax(0, 5fr);
+        gap: 1.5rem;
+        padding-bottom: 2rem;
+        border-bottom: 3px solid #111111;
+      }
+
+      .folio, .tag {
+        margin: 0;
+        color: #4d4d4d;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1, h2, h3, p { margin-top: 0; }
+
+      h1, h2, h3 {
+        letter-spacing: -0.04em;
+      }
+
+      h1 {
+        max-width: 46rem;
+        margin-bottom: 1rem;
+        font-size: clamp(2.9rem, 8vw, 6.6rem);
+        line-height: 0.86;
+      }
+
+      h2 {
+        margin-bottom: 1rem;
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        line-height: 0.95;
+      }
+
+      h3 {
+        margin-bottom: 0.55rem;
+        font-size: 1.25rem;
+      }
+
+      .lede {
+        max-width: 48rem;
+        margin-bottom: 0;
+        font-size: 1.1rem;
+        line-height: 1.55;
+      }
+
+      section {
+        padding: 2.5rem 0;
+        border-bottom: 1px solid #111111;
+      }
+
+      .section-heading {
+        display: grid;
+        grid-template-columns: 7rem 1fr;
+        gap: 1rem;
+        align-items: baseline;
+        margin-bottom: 1.25rem;
+      }
+
+      .section-heading h2 { margin: 0; }
+
+      .overview {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-top: 1px solid #111111;
+        border-left: 1px solid #111111;
+      }
+
+      .overview > div {
+        min-height: 10rem;
+        padding: 1rem;
+        border-right: 1px solid #111111;
+        border-bottom: 1px solid #111111;
+      }
+
+      .overview p { margin-bottom: 0; line-height: 1.5; }
+
+      .diagram-wrap {
+        overflow-x: auto;
+        border: 1px solid #111111;
+        background: #ffffff;
+      }
+
+      svg { display: block; min-width: 680px; width: 100%; height: auto; }
+
+      .figure-caption {
+        margin: 0.8rem 0 0;
+        color: #4d4d4d;
+        font-size: 0.9rem;
+        line-height: 1.45;
+      }
+
+      .explanation-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1px;
+        margin-top: 1.5rem;
+        background: #111111;
+        border: 1px solid #111111;
+      }
+
+      .explanation-grid article {
+        padding: 1.15rem;
+        background: #ffffff;
+      }
+
+      .explanation-grid p { margin-bottom: 0; line-height: 1.55; }
+
+      .state-note {
+        margin: 1rem 0 0;
+        padding: 1rem;
+        border-left: 6px solid #002fa7;
+        background: #ffffff;
+        line-height: 1.55;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        border-top: 1px solid #111111;
+        border-bottom: 1px solid #111111;
+      }
+
+      th, td {
+        padding: 0.85rem 0.7rem;
+        border-right: 1px solid #b8b8b8;
+        border-bottom: 1px solid #b8b8b8;
+        vertical-align: top;
+        text-align: left;
+        line-height: 1.45;
+      }
+
+      th:last-child, td:last-child { border-right: 0; }
+      tbody tr:last-child td { border-bottom: 0; }
+
+      th {
+        color: #ffffff;
+        background: #111111;
+        font-size: 0.75rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      code {
+        padding: 0.1rem 0.25rem;
+        color: #002fa7;
+        background: #e8edfb;
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 0.92em;
+      }
+
+      pre {
+        overflow-x: auto;
+        margin: 1rem 0;
+        padding: 1rem;
+        color: #ffffff;
+        background: #111111;
+        line-height: 1.5;
+      }
+
+      pre code { padding: 0; color: inherit; background: transparent; }
+
+      .error-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1px;
+        background: #111111;
+        border: 1px solid #111111;
+      }
+
+      .error-grid div { padding: 1rem; background: #ffffff; }
+      .error-grid p { margin-bottom: 0; line-height: 1.5; }
+
+      .test-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid #111111;
+        border-left: 1px solid #111111;
+      }
+
+      .test-list li {
+        padding: 0.9rem 1rem;
+        border-right: 1px solid #111111;
+        border-bottom: 1px solid #111111;
+        line-height: 1.45;
+      }
+
+      .test-list strong { color: #002fa7; }
+
+      footer {
+        padding-top: 1.5rem;
+        color: #4d4d4d;
+        font-size: 0.85rem;
+      }
+
+      @media (max-width: 720px) {
+        main { padding: 1rem; }
+        header, .section-heading { grid-template-columns: 1fr; }
+        header { gap: 1.25rem; }
+        .overview, .explanation-grid, .error-grid, .test-list { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="folio">Báo cáo 01</p>
+        <div>
+          <h1>Ứng dụng React CRUD quản lý người dùng</h1>
+          <p class="lede">
+            Báo cáo mô tả kiến trúc component, luồng state, props và một warning React đã được xử lý trong bài tập.
+          </p>
+        </div>
+      </header>
+
+      <section aria-labelledby="overview-title">
+        <div class="section-heading">
+          <p class="folio">01 / Tổng quan</p>
+          <h2 id="overview-title">Phạm vi đã xây dựng</h2>
+        </div>
+        <div class="overview">
+          <div>
+            <p class="tag">Dữ liệu</p>
+            <h3>Đọc dữ liệu</h3>
+            <p><code>ResultTable</code> tải danh sách từ JSONPlaceholder một lần khi mount bằng <code>useEffect(..., [])</code>.</p>
+          </div>
+          <div>
+            <p class="tag">CRUD</p>
+            <h3>Thêm, sửa, xóa</h3>
+            <p>Form thêm và form sửa là controlled form; thao tác xóa tạo một mảng state mới bằng <code>filter</code>.</p>
+          </div>
+          <div>
+            <p class="tag">Tìm kiếm</p>
+            <h3>Lọc không phân biệt hoa thường</h3>
+            <p>Từ khóa lọc theo họ tên hoặc username theo đúng yêu cầu đề bài và cập nhật ngay khi người dùng nhập.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="tree-title">
+        <div class="section-heading">
+          <p class="folio">02 / Component</p>
+          <h2 id="tree-title">Sơ đồ cây Component</h2>
+        </div>
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 980 475" role="img" aria-labelledby="tree-svg-title tree-svg-desc">
+            <title id="tree-svg-title">Cây component của ứng dụng React CRUD</title>
+            <desc id="tree-svg-desc">App có ba component con trực tiếp là SearchForm, AddUser và ResultTable. Modal thêm nằm trong AddUser, Modal sửa nằm trong ResultTable.</desc>
+            <defs>
+              <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L9,3 z" fill="#002fa7" />
+              </marker>
+            </defs>
+            <rect width="980" height="475" fill="#ffffff" />
+            <g stroke="#002fa7" stroke-width="2" fill="none" marker-end="url(#arrow)">
+              <path d="M490 106 L170 176" />
+              <path d="M490 106 L490 176" />
+              <path d="M490 106 L810 176" />
+              <path d="M490 256 L490 326" />
+              <path d="M810 256 L810 326" />
+              <path d="M490 386 L490 420" />
+              <path d="M810 386 L810 420" />
+            </g>
+            <g font-family="Helvetica, Arial, sans-serif" text-anchor="middle">
+              <rect x="395" y="35" width="190" height="70" fill="#002fa7" />
+              <text x="490" y="78" font-size="29" font-weight="700" fill="#ffffff">App</text>
+
+              <rect x="65" y="176" width="210" height="80" fill="#f7f7f8" stroke="#111111" stroke-width="2" />
+              <text x="170" y="223" font-size="24" font-weight="700" fill="#111111">SearchForm</text>
+
+              <rect x="385" y="176" width="210" height="80" fill="#f7f7f8" stroke="#111111" stroke-width="2" />
+              <text x="490" y="223" font-size="24" font-weight="700" fill="#111111">AddUser</text>
+
+              <rect x="705" y="176" width="210" height="80" fill="#f7f7f8" stroke="#111111" stroke-width="2" />
+              <text x="810" y="223" font-size="24" font-weight="700" fill="#111111">ResultTable</text>
+
+              <rect x="405" y="326" width="170" height="60" fill="#ffffff" stroke="#111111" stroke-width="2" />
+              <text x="490" y="364" font-size="21" font-weight="700" fill="#111111">Modal</text>
+
+              <rect x="725" y="326" width="170" height="60" fill="#ffffff" stroke="#111111" stroke-width="2" />
+              <text x="810" y="364" font-size="21" font-weight="700" fill="#111111">Modal</text>
+
+              <text x="490" y="414" font-size="14" fill="#4d4d4d">khi thêm</text>
+              <text x="810" y="414" font-size="14" fill="#4d4d4d">khi sửa</text>
+
+              <rect x="405" y="421" width="170" height="38" fill="#111111" />
+              <text x="490" y="447" font-size="17" font-weight="700" fill="#ffffff">UserForm</text>
+
+              <rect x="725" y="421" width="170" height="38" fill="#111111" />
+              <text x="810" y="447" font-size="17" font-weight="700" fill="#ffffff">UserForm</text>
+            </g>
+          </svg>
+        </div>
+        <p class="figure-caption">
+          Bốn component chuẩn của đề là <code>App</code>, <code>SearchForm</code>, <code>AddUser</code> và <code>ResultTable</code>. Modal thêm và sửa được tích hợp trực tiếp trong component tương ứng theo đúng tài liệu hướng dẫn.
+        </p>
+      </section>
+
+      <section aria-labelledby="state-title">
+        <div class="section-heading">
+          <p class="folio">03 / State lifting</p>
+          <h2 id="state-title">Luồng dữ liệu</h2>
+        </div>
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 1080 520" role="img" aria-labelledby="state-svg-title state-svg-desc">
+            <title id="state-svg-title">Luồng state keyword và newUser qua App</title>
+            <desc id="state-svg-desc">SearchForm gửi keyword lên App, App truyền nó sang ResultTable. AddUser gửi user mới lên App, App truyền nó sang ResultTable, sau đó ResultTable báo lại App để xóa dữ liệu trung gian.</desc>
+            <defs>
+              <marker id="blue-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L9,3 z" fill="#002fa7" />
+              </marker>
+              <marker id="black-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L9,3 z" fill="#111111" />
+              </marker>
+            </defs>
+            <rect width="1080" height="520" fill="#ffffff" />
+            <g font-family="Helvetica, Arial, sans-serif" text-anchor="middle">
+              <text x="540" y="34" font-size="15" font-weight="700" fill="#002fa7">LUỒNG TÌM KIẾM: SearchForm → App → ResultTable</text>
+              <rect x="75" y="60" width="230" height="104" fill="#f7f7f8" stroke="#111111" stroke-width="2" />
+              <text x="190" y="103" font-size="22" font-weight="700">SearchForm</text>
+              <text x="190" y="132" font-size="16">onChangeValue(value)</text>
+              <rect x="425" y="60" width="230" height="104" fill="#002fa7" />
+              <text x="540" y="101" font-size="22" font-weight="700" fill="#ffffff">App</text>
+              <text x="540" y="130" font-size="16" fill="#ffffff">setKw(value)</text>
+              <rect x="775" y="60" width="230" height="104" fill="#f7f7f8" stroke="#111111" stroke-width="2" />
+              <text x="890" y="103" font-size="22" font-weight="700">ResultTable</text>
+              <text x="890" y="132" font-size="16">keyword={kw}</text>
+
+              <text x="540" y="253" font-size="15" font-weight="700" fill="#111111">LUỒNG THÊM: AddUser → App → ResultTable → App</text>
+              <rect x="75" y="280" width="230" height="104" fill="#f7f7f8" stroke="#111111" stroke-width="2" />
+              <text x="190" y="323" font-size="22" font-weight="700">AddUser</text>
+              <text x="190" y="352" font-size="16">onAdd(user)</text>
+              <rect x="425" y="280" width="230" height="104" fill="#002fa7" />
+              <text x="540" y="321" font-size="22" font-weight="700" fill="#ffffff">App</text>
+              <text x="540" y="350" font-size="16" fill="#ffffff">setNewUser(user)</text>
+              <rect x="775" y="280" width="230" height="104" fill="#f7f7f8" stroke="#111111" stroke-width="2" />
+              <text x="890" y="323" font-size="22" font-weight="700">ResultTable</text>
+              <text x="890" y="352" font-size="16">newUser={newUser}</text>
+
+              <rect x="355" y="436" width="370" height="47" fill="#111111" />
+              <text x="540" y="466" font-size="17" font-weight="700" fill="#ffffff">onAdded() → App đặt newUser = null</text>
+            </g>
+            <g fill="none" stroke="#002fa7" stroke-width="2.5" marker-end="url(#blue-arrow)">
+              <path d="M305 112 L424 112" />
+              <path d="M655 112 L774 112" />
+            </g>
+            <g fill="none" stroke="#111111" stroke-width="2.5" marker-end="url(#black-arrow)">
+              <path d="M305 332 L424 332" />
+              <path d="M655 332 L774 332" />
+              <path d="M890 385 C890 460 775 460 726 460" />
+            </g>
+          </svg>
+        </div>
+        <div class="explanation-grid">
+          <article>
+            <p class="tag">Vì sao kw ở App</p>
+            <h3><code>SearchForm</code> tạo, <code>ResultTable</code> dùng</h3>
+            <p><code>kw</code> là dữ liệu chung của hai component ngang cấp. Nếu đặt trong <code>SearchForm</code>, bảng không nhận được từ khóa; nếu đặt trong <code>ResultTable</code>, ô tìm kiếm không điều khiển được state đó. <code>App</code> là tổ tiên chung gần nhất, nên là nơi phù hợp để giữ <code>kw</code>.</p>
+          </article>
+          <article>
+            <p class="tag">Vì sao newUser ở App</p>
+            <h3><code>AddUser</code> tạo, <code>ResultTable</code> nhận</h3>
+            <p><code>newUser</code> phải đi từ form thêm sang bảng kết quả. Đưa state lên <code>App</code> tạo luồng một chiều: <code>AddUser → App → ResultTable</code>. Sau khi bảng đã thêm user vào <code>users</code>, callback <code>onAdded</code> giúp <code>App</code> xóa giá trị trung gian.</p>
+          </article>
+        </div>
+        <p class="state-note"><strong>Phân chia state:</strong> <code>App</code> giữ state dùng chung (<code>kw</code>, <code>newUser</code>); <code>ResultTable</code> giữ <code>users</code>, <code>loading</code> và <code>editingUser</code> vì chúng chỉ phục vụ bảng; <code>AddUser</code> giữ form tạm và trạng thái mở modal vì không component nào khác cần trực tiếp dùng chúng.</p>
+      </section>
+
+      <section aria-labelledby="props-title">
+        <div class="section-heading">
+          <p class="folio">04 / Props</p>
+          <h2 id="props-title">Props truyền trực tiếp từ App</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Component nhận</th>
+              <th>Prop</th>
+              <th>Kiểu giá trị</th>
+              <th>Nguồn ở App</th>
+              <th>Mục đích</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>SearchForm</code></td>
+              <td><code>onChangeValue</code></td>
+              <td>function</td>
+              <td><code>setKeyword</code></td>
+              <td>Nhận giá trị người dùng nhập để cập nhật <code>kw</code> tại <code>App</code>.</td>
+            </tr>
+            <tr>
+              <td><code>AddUser</code></td>
+              <td><code>onAdd</code></td>
+              <td>function</td>
+              <td><code>setNewUser</code></td>
+              <td>Nhận đối tượng user hợp lệ từ form và cập nhật vào <code>newUser</code> ở App.</td>
+            </tr>
+            <tr>
+              <td><code>ResultTable</code></td>
+              <td><code>keyword</code></td>
+              <td>string</td>
+              <td><code>kw</code></td>
+              <td>Lọc danh sách theo họ tên hoặc username.</td>
+            </tr>
+            <tr>
+              <td><code>ResultTable</code></td>
+              <td><code>user</code></td>
+              <td>object | null</td>
+              <td><code>newUser</code></td>
+              <td>Kích hoạt effect để thêm một user mới vào state <code>users</code> của bảng.</td>
+            </tr>
+            <tr>
+              <td><code>ResultTable</code></td>
+              <td><code>onAdded</code></td>
+              <td>function</td>
+              <td><code>() =&gt; setNewUser(null)</code></td>
+              <td>Báo ngược lên cha rằng user mới đã được xử lý, sau đó reset <code>newUser</code> về <code>null</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="warning-title">
+        <div class="section-heading">
+          <p class="folio">05 / Lỗi đã xử lý</p>
+          <h2 id="warning-title">Warning key khi render danh sách</h2>
+        </div>
+        <pre><code>Warning: Each child in a list should have a unique "key" prop.
+Check the render method of `ResultTable`.</code></pre>
+        <div class="error-grid">
+          <div>
+            <p class="tag">Hiện tượng</p>
+            <p>React Development cảnh báo khi render các dòng dữ liệu tạo bởi <code>map()</code>. Dù bảng vẫn hiện, React không có định danh ổn định để đối chiếu từng hàng khi sửa, xóa hoặc lọc.</p>
+          </div>
+          <div>
+            <p class="tag">Nguyên nhân</p>
+            <p>Ở phiên bản đầu, thẻ <code>&lt;tr&gt;</code> sinh ra trong <code>filteredUsers.map(...)</code> chưa có prop <code>key</code>. Dùng chỉ số mảng cũng không phù hợp vì thứ tự danh sách có thể thay đổi sau khi lọc hoặc xóa.</p>
+          </div>
+          <div>
+            <p class="tag">Cách sửa</p>
+            <p>Dùng <code>user.id</code> là ID ổn định, duy nhất làm key. Người dùng mới cũng được tạo ID cục bộ, vì vậy mọi dòng đều có key riêng.</p>
+          </div>
+        </div>
+        <pre><code>// Trước: React cảnh báo vì không có key
+{filteredUsers.map((user) =&gt; (
+  &lt;tr&gt;...&lt;/tr&gt;
+))}
+
+// Sau: mỗi hàng có định danh ổn định
+{filteredUsers.map((user) =&gt; (
+  &lt;tr key={user.id}&gt;...&lt;/tr&gt;
+))}</code></pre>
+      </section>
+
+      <section aria-labelledby="test-title">
+        <div class="section-heading">
+          <p class="folio">06 / Kiểm thử</p>
+          <h2 id="test-title">Các ca nghiệm thu</h2>
+        </div>
+        <ul class="test-list">
+          <li><strong>Thêm:</strong> Nhập Name, Username, Email hợp lệ rồi bấm “Thêm người dùng”; dòng mới xuất hiện, modal đóng và form được reset.</li>
+          <li><strong>Tìm kiếm:</strong> Gõ một phần tên, username, email hoặc thành phố; kiểm tra chữ hoa/thường và xóa từ khóa để khôi phục danh sách.</li>
+          <li><strong>Sửa:</strong> Bấm “Sửa”, thay đổi trường bất kỳ, lưu; đúng dòng được cập nhật. Bấm “Hủy” không thay đổi bản ghi gốc.</li>
+          <li><strong>Xóa:</strong> Bấm “Xóa”; đúng user biến mất và số lượng kết quả được cập nhật.</li>
+          <li><strong>Địa chỉ lồng:</strong> Khi sửa <code>street</code>, <code>suite</code> hoặc <code>city</code>, các trường địa chỉ còn lại phải được giữ nguyên.</li>
+          <li><strong>Console:</strong> Không còn warning key; không có controlled/uncontrolled input warning và không có lỗi render.</li>
+        </ul>
+      </section>
+
+      <footer>
+        Mã nguồn ứng dụng: <code>index.html</code> và <code>styles.css</code>. Báo cáo này mô tả đúng kiến trúc hiện có trong dự án.
+      </footer>
+    </main>
+  </body>
+</html>
