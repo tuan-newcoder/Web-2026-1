@@ -518,14 +518,14 @@
     const { useState, useEffect, useCallback, useRef } = React;
 
     // Đổi API_BASE sang URL Backend online khi triển khai hoặc mock server để kiểm thử
-    const API_BASE = "http://localhost:3001/api/v1";
+    const API_BASE = "https://web-2026-1.onrender.com/api/v1";
 
     const TOKEN_KEY = "rbac_token";
     const getToken = () => sessionStorage.getItem(TOKEN_KEY);
     const setToken = (t) =>
       t ? sessionStorage.setItem(TOKEN_KEY, t) : sessionStorage.removeItem(TOKEN_KEY);
 
-    const api = axios.create({ baseURL: API_BASE, timeout: 10000 });
+    const api = axios.create({ baseURL: API_BASE, timeout: 60000 });
 
     // Request interceptor: tự động gắn Bearer token cho mọi request
     api.interceptors.request.use((config) => {
